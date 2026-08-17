@@ -1,0 +1,1 @@
+export type { AddVideoRequest } from '../../../../shared/types'

@@ -11,6 +11,7 @@ export type Video = {
   id: number;
   youtubeId: string;
   title: string;
+  description: string | null;
   thumbnailUrl: string | null;
   durationSeconds: number | null;
   status: VideoStatus;
@@ -24,12 +25,14 @@ export type Video = {
 export type AddVideoRequest = {
   youtubeId: string;
   title: string;
+  description?: string | null;
   thumbnailUrl?: string | null;
   durationSeconds?: number | null;
 };
 
 export type UpdateVideoRequest = {
   title?: string;
+  description?: string | null;
   thumbnailUrl?: string | null;
   durationSeconds?: number | null;
   status?: VideoStatus;
@@ -41,6 +44,7 @@ export type UpdateVideoRequest = {
 export type HomePageVideos = {
   recommendations: Video[];
   continueWatching: Video[];
+  watchHistory: Video[];
   allVideos: Video[];
 };
 

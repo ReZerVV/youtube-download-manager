@@ -15,11 +15,27 @@ const api: AppApi = {
     getAll: (query: GetVideosQueryInput) => ipcRenderer.invoke('videos:get-all', query),
     getById: (id: number) => ipcRenderer.invoke('videos:get-by-id', id),
     getHome: () => ipcRenderer.invoke('videos:get-home') as Promise<HomePageVideos>,
+    getRecommendations: () => ipcRenderer.invoke('videos:get-recommendations') as Promise<Video[]>,
     search: (query: SearchQueryInput) => ipcRenderer.invoke('videos:search', query),
     add: (request: AddVideoRequest) => ipcRenderer.invoke('videos:add', request),
     update: (id: number, request: UpdateVideoRequest) =>
       ipcRenderer.invoke('videos:update', id, request),
-    delete: (id: number) => ipcRenderer.invoke('videos:delete', id)
+    delete: (id: number) => ipcRenderer.invoke('videos:delete', id),
+    onAdded: (callback: (video: Video) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, video: Video) => callback(video)
+      ipcRenderer.on('videos:added', listener)
+      return () => ipcRenderer.removeListener('videos:added', listener)
+    },
+    onUpdated: (callback: (video: Video) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, video: Video) => callback(video)
+      ipcRenderer.on('videos:updated', listener)
+      return () => ipcRenderer.removeListener('videos:updated', listener)
+    },
+    onDeleted: (callback: (data: { id: number }) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, data: { id: number }) => callback(data)
+      ipcRenderer.on('videos:deleted', listener)
+      return () => ipcRenderer.removeListener('videos:deleted', listener)
+    }
   },
   downloads: {
     getAll: () => ipcRenderer.invoke('downloads:get-all'),

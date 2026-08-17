@@ -1,14 +1,13 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { addVideoQuery } from "../modules/downloads/queries/AddVideoQuery";
+import { videoEventBus } from "../modules/videos/services/VideoEventBus";
+import { getVideoMetadata } from "../services/YouTubeApiService";
 
 export const CONNECTOR_HOST = "127.0.0.1";
 export const CONNECTOR_PORT = 4567;
 
 type AddVideoBody = {
   url: string;
-  title?: string;
-  thumbnailUrl?: string | null;
-  durationSeconds?: number | null;
 };
 
 export function startConnector(): void {
@@ -50,17 +49,21 @@ async function handleRequest(
   }
 
   try {
+    const metadata = await getVideoMetadata(youtubeId);
+
     const video = addVideoQuery({
       youtubeId,
-      title: body.title || youtubeId,
-      thumbnailUrl: body.thumbnailUrl ?? null,
-      durationSeconds: body.durationSeconds ?? null,
+      title: metadata.title,
+      description: metadata.description,
+      thumbnailUrl: metadata.thumbnailUrl,
+      durationSeconds: metadata.durationSeconds,
     });
+    videoEventBus.emitVideoAdded(video);
     sendJson(response, 200, { ok: true, video });
   } catch (error) {
-    sendJson(response, 409, {
+    sendJson(response, 502, {
       ok: false,
-      error: error instanceof Error ? error.message : "video already added",
+      error: error instanceof Error ? error.message : "failed to fetch video metadata",
     });
   }
 }

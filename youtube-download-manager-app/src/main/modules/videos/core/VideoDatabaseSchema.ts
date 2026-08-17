@@ -6,6 +6,7 @@ export const videosTable = sqliteTable('videos', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   youtubeId: text('youtube_id').notNull().unique(),
   title: text('title').notNull(),
+  description: text('description'),
   thumbnailUrl: text('thumbnail_url'),
   durationSeconds: integer('duration_seconds'),
   status: text('status', { enum: VIDEO_STATUSES }).notNull().default('wait_to_download'),

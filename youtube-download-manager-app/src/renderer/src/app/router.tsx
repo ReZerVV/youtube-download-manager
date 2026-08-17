@@ -1,5 +1,5 @@
 import { createHashRouter } from "react-router-dom";
-import { App } from "./App";
+import { AppLayout } from "@/widgets";
 import { DownloadPage } from "@/pages/downloads";
 import { HomePage } from "@/pages/home";
 import { VideoPage } from "@/pages/video";
@@ -7,7 +7,7 @@ import { VideoPage } from "@/pages/video";
 export const router = createHashRouter([
   {
     path: "/",
-    element: <App />,
+    element: <AppLayout />,
     children: [
       {
         index: true,

@@ -1,20 +1,32 @@
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Home } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, MoreVertical, Trash2 } from "lucide-react";
 import type { Video } from "@shared/types";
 import { getVideoById } from "../api/GetVideoById";
-import { getHomePageVideos } from "@/shared/api/GetHomePageVideos";
+import { getVideoRecommendations } from "@/shared/api/GetVideoRecommendations";
 import { VideoCard } from "@/shared/ui/components/VideoCard";
 import { VideoPlayer } from "./VideoPlayer";
+import { Card, CardContent } from "@/shared/ui/components/ui/card";
+import { Button } from "@/shared/ui/components/ui/button";
+import { Skeleton } from "@/shared/ui/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/components/ui/dropdown-menu";
 
 const PROGRESS_SAVE_INTERVAL_SECONDS = 5;
 
 export function VideoPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [video, setVideo] = useState<Video | null>(null);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [recommendations, setRecommendations] = useState<Video[]>([]);
   const [notFound, setNotFound] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deletedRef = useRef(false);
   const lastSavedAtRef = useRef(0);
   const currentVideoRef = useRef<Video | null>(null);
   const latestProgressRef = useRef(0);
@@ -54,11 +66,9 @@ export function VideoPage(): JSX.Element {
   useEffect(() => {
     let active = true;
     const videoId = Number(id);
-    void getHomePageVideos().then((homeData) => {
+    void getVideoRecommendations().then((items) => {
       if (!active) return;
-      setRecommendations(
-        homeData.recommendations.filter((item) => item.id !== videoId),
-      );
+      setRecommendations(items.filter((item) => item.id !== videoId));
     });
     return () => {
       active = false;
@@ -80,6 +90,7 @@ export function VideoPage(): JSX.Element {
 
   useEffect(() => {
     return () => {
+      if (deletedRef.current) return;
       const current = currentVideoRef.current;
       if (current === null || latestProgressRef.current <= 0) return;
       void window.api.videos.update(current.id, {
@@ -99,53 +110,73 @@ export function VideoPage(): JSX.Element {
     });
   }, []);
 
+  const handleDelete = async (): Promise<void> => {
+    if (video === null) return;
+    setIsDeleting(true);
+    try {
+      await window.api.videos.delete(video.id);
+      deletedRef.current = true;
+      navigate("/");
+    } catch {
+      setIsDeleting(false);
+    }
+  };
+
   if (notFound) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-4 px-6">
-        <p className="text-sm text-muted-foreground">Видео не найдено</p>
-        <Link
-          to="/"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          На главную
-        </Link>
+      <div className="flex h-full items-center justify-center">
+        <Card className="max-w-md">
+          <CardContent className="flex flex-col items-center gap-4 text-center">
+            <p className="font-medium">Видео не найдено</p>
+            <Button asChild variant="outline">
+              <Link to="/">На главную</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   if (video === null) {
-    return <p className="p-8 text-sm text-muted-foreground">Загрузка…</p>;
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="aspect-video w-full rounded-lg" />
+      </div>
+    );
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-6xl px-6 py-8">
-      <nav
-        aria-label="Хлебные крошки"
-        className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground"
-      >
-        <Link
-          to="/"
-          className="flex items-center gap-1 rounded transition-colors hover:text-foreground"
-        >
-          <Home className="h-3.5 w-3.5" />
-          <span>Главная</span>
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate text-foreground">Видео</span>
-      </nav>
+    <div>
+      <div className="mb-6 flex items-center gap-3">
+        <Button asChild variant="ghost" size="icon" aria-label="Назад">
+          <Link to="/">
+            <ArrowLeft className="size-5" />
+          </Link>
+        </Button>
+        <h1 className="line-clamp-2 flex-1 text-xl font-semibold">
+          {video.title}
+        </h1>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" disabled={isDeleting}>
+              <MoreVertical className="size-5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash2 className="size-4" />
+              {isDeleting ? "Удаление..." : "Удалить видео"}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
-      <header className="mb-6 flex items-center gap-3">
-        <Link
-          to="/"
-          aria-label="Назад"
-          className="shrink-0 rounded-full p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <h1 className="line-clamp-2 text-xl font-semibold">{video.title}</h1>
-      </header>
-
-      <div className="mx-auto max-w-4xl">
+      <div className="w-full">
         {mediaUrl === null ? (
           <div className="flex aspect-video items-center justify-center rounded-lg border bg-card">
             <p className="text-sm text-muted-foreground">
@@ -163,12 +194,28 @@ export function VideoPage(): JSX.Element {
         )}
       </div>
 
+      {video.description && (
+        <section className="mt-6">
+          <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+            {video.description}
+          </p>
+        </section>
+      )}
+
       {recommendations.length > 0 && (
         <section className="mt-10 space-y-3">
           <h2 className="text-lg font-semibold">Рекомендации</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {recommendations.map((item) => (
-              <VideoCard key={item.id} video={item} />
+              <VideoCard
+                key={item.id}
+                video={item}
+                onDeleted={(deletedId) =>
+                  setRecommendations((prev) =>
+                    prev.filter((v) => v.id !== deletedId),
+                  )
+                }
+              />
             ))}
           </div>
         </section>

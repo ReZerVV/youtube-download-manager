@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { join } from "path";
 import { app, BrowserWindow, shell } from "electron";
 import { startConnector } from "./connector";
@@ -12,6 +13,8 @@ function createWindow(): void {
     height: 800,
     show: false,
     autoHideMenuBar: true,
+    title: "MarinaTube",
+    icon: join(__dirname, "../../resources/icon.png"),
     backgroundColor: "#ffffff",
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
@@ -43,6 +46,8 @@ app.whenReady().then(async () => {
   startConnector();
   videoDownloadService.enqueueVideosToDownload();
   createWindow();
+
+  app.setName("MarinaTube");
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

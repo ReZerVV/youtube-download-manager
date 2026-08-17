@@ -22,8 +22,13 @@ export function getHomeVideos(): HomePageVideos {
   return {
     recommendations: videoRepository.findRecommendations(db),
     continueWatching: videoRepository.findContinueWatching(db),
+    watchHistory: videoRepository.findWatchHistory(db),
     allVideos: videoRepository.findAll(db, { home: true }),
   };
+}
+
+export function getRecommendations(): Video[] {
+  return videoRepository.findRecommendationFeed(getDatabase());
 }
 
 export function search(query: SearchQueryInput): Video[] {
@@ -42,6 +47,9 @@ export function updateVideo(id: number, request: UpdateVideoRequest): Video {
   return videoRepository.update(getDatabase(), id, request);
 }
 
-export function deleteVideo(id: number): void {
+export function deleteVideo(id: number): { filePath: string | null } {
+  const video = videoRepository.findById(getDatabase(), id);
+  if (!video) throw new Error(`Video with id ${id} not found`);
   videoRepository.remove(getDatabase(), id);
+  return { filePath: video.filePath };
 }

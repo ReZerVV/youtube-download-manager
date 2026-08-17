@@ -120,6 +120,14 @@
   }
 }
 
+*::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  scrollbar-width: none;
+}
+
 .video-player:fullscreen {
   aspect-ratio: auto;
   width: 100vw;

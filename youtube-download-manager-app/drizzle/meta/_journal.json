@@ -15,6 +15,13 @@
       "when": 1786982890200,
       "tag": "0001_faulty_alice",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1787001341231,
+      "tag": "0002_absurd_wallflower",
+      "breakpoints": true
     }
   ]
 }

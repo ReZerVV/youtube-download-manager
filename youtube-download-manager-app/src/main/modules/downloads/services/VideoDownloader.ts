@@ -28,7 +28,7 @@ export function downloadVideo({
       "--extractor-args",
       "youtube:player_client=web_embedded,default",
       "-f",
-      "b",
+      "bestvideo[height<=1080]+bestaudio/best[height<=1080]",
       "-o",
       filePath,
       url,

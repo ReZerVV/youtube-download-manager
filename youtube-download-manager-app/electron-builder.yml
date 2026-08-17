@@ -1,0 +1,33 @@
+appId: com.marinatube.app
+productName: MarinaTube
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**/*
+  - "!**/.vscode/*"
+mac:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  target:
+    - dmg
+    - zip
+  icon: resources/icon.icns
+  category: public.app-category.video
+win:
+  artifactName: ${productName}-${version}-setup.${ext}
+  target:
+    - nsis
+    - portable
+  icon: resources/icon.ico
+nsis:
+  artifactName: ${productName}-${version}-setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+linux:
+  artifactName: ${productName}-${version}.${ext}
+  target:
+    - AppImage
+    - deb
+  icon: resources/icon.png
+  category: Video

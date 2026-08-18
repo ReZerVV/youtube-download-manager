@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, execSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { app } from "electron";
@@ -70,6 +70,9 @@ function ensureVideosDirectory(filePath: string): void {
 }
 
 function getYoutubeDownloaderBinaryPath(): string {
+  const systemPath = getSystemYtDlpPath();
+  if (systemPath) return systemPath;
+
   const binariesRoot = app.isPackaged
     ? join(process.resourcesPath, "binaries")
     : join(process.cwd(), "resources", "binaries");
@@ -79,4 +82,13 @@ function getYoutubeDownloaderBinaryPath(): string {
   const binaryName = process.platform === "win32" ? "yt-dlp.exe" : "yt-dlp";
 
   return join(binariesRoot, platformFolder, archFolder, binaryName);
+}
+
+function getSystemYtDlpPath(): string | null {
+  try {
+    const cmd = process.platform === "win32" ? "where yt-dlp" : "which yt-dlp";
+    return execSync(cmd, { encoding: "utf-8" }).trim().split("\n")[0];
+  } catch {
+    return null;
+  }
 }

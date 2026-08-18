@@ -9,6 +9,8 @@ files:
 extraResources:
   - from: drizzle
     to: drizzle
+  - from: resources/binaries
+    to: binaries
 mac:
   artifactName: ${productName}-${version}-${arch}.${ext}
   target:

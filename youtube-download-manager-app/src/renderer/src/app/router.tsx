@@ -3,6 +3,7 @@ import { AppLayout } from "@/widgets";
 import { DownloadPage } from "@/pages/downloads";
 import { HomePage } from "@/pages/home";
 import { VideoPage } from "@/pages/video";
+import { SettingsPage } from "@/pages/settings";
 
 export const router = createHashRouter([
   {
@@ -20,6 +21,10 @@ export const router = createHashRouter([
       {
         path: "/video/:id",
         element: <VideoPage />,
+      },
+      {
+        path: "/settings",
+        element: <SettingsPage />,
       },
     ],
   },

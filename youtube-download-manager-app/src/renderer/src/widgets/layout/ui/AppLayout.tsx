@@ -1,6 +1,6 @@
 import { useState, type JSX } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { Download } from "lucide-react";
+import { Download, Settings } from "lucide-react";
 import { Button } from "@/shared/ui/components/ui/button";
 import { Container } from "@/shared/ui/components/Container";
 import { SearchBar } from "@/pages/home/ui/SearchBar";
@@ -13,6 +13,7 @@ export interface LayoutContext {
 
 const NAV_ITEMS = [
   { to: "/downloads", label: "Загрузки", icon: Download, end: false },
+  { to: "/settings", label: "Настройки", icon: Settings, end: false },
 ] as const;
 
 export function AppLayout(): JSX.Element {

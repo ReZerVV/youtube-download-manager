@@ -54,6 +54,11 @@ const api: AppApi = {
   media: {
     getUrl: (filePath: string) =>
       ipcRenderer.invoke('media:get-url', filePath) as Promise<string | null>
+  },
+  settings: {
+    getInfo: () => ipcRenderer.invoke('settings:get-info') as Promise<import('../shared/types').SettingsInfo>,
+    uploadCookies: (content: string) => ipcRenderer.invoke('settings:upload-cookies', content),
+    deleteCookies: () => ipcRenderer.invoke('settings:delete-cookies')
   }
 }
 

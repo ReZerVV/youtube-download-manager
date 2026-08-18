@@ -17,6 +17,11 @@ import { getVideosQuery } from "../modules/videos/queries/GetVideosQuery";
 import { searchVideosQuery } from "../modules/videos/queries/SearchQuery";
 import { mediaServer } from "../modules/media";
 import { videoEventBus } from "../modules/videos/services/VideoEventBus";
+import {
+  getSettingsInfo,
+  uploadCookiesFile,
+  deleteCookiesFile,
+} from "../modules/settings/services/SettingsService";
 
 function broadcastToWindows(channel: string, data: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) {
@@ -60,6 +65,14 @@ export function registerIpcHandlers(): void {
   });
 
   ipcMain.handle("downloads:get-all", () => getVideosToDownloadQuery());
+
+  ipcMain.handle("settings:get-info", () => getSettingsInfo());
+  ipcMain.handle("settings:upload-cookies", (_event, content: string) => {
+    uploadCookiesFile(content);
+  });
+  ipcMain.handle("settings:delete-cookies", () => {
+    deleteCookiesFile();
+  });
 
   videoDownloadQueue.onProgress((progress) => {
     broadcastToWindows("downloads:progress", progress);

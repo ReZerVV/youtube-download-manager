@@ -4,6 +4,7 @@ import type {
   GetVideosQueryInput,
   HomePageVideos,
   SearchQueryInput,
+  SettingsInfo,
   UpdateVideoRequest,
   Video
 } from './types'
@@ -29,5 +30,10 @@ export type AppApi = {
   }
   media: {
     getUrl: (filePath: string) => Promise<string | null>
+  }
+  settings: {
+    getInfo: () => Promise<SettingsInfo>
+    uploadCookies: (content: string) => Promise<void>
+    deleteCookies: () => Promise<void>
   }
 }

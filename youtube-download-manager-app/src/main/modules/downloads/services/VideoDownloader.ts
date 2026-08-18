@@ -2,6 +2,7 @@ import { spawn, execSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { app } from "electron";
+import { getCookiesFilePathIfAvailable } from "../../settings/services/SettingsService";
 
 type DownloadVideoInput = {
   youtubeId: string;
@@ -33,6 +34,11 @@ export function downloadVideo({
       filePath,
       url,
     ];
+
+    const cookiesPath = getCookiesFilePathIfAvailable();
+    if (cookiesPath) {
+      args.push("--cookies", cookiesPath);
+    }
 
     const child = spawn(getYoutubeDownloaderBinaryPath(), args, {
       env: process.env,

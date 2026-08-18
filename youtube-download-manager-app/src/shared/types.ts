@@ -60,3 +60,8 @@ export type DownloadProgress = {
   videoId: number;
   percent: number;
 };
+
+export type SettingsInfo = {
+  hasCookiesFile: boolean;
+  cookiesFilePath: string | null;
+};

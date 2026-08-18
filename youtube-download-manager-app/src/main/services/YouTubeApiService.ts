@@ -25,11 +25,12 @@ export type YouTubeVideoMetadata = {
 };
 
 function getApiKey(): string {
-  const key = process.env.YOUTUBE_API_KEY;
-  if (!key) {
-    throw new Error("YOUTUBE_API_KEY environment variable is not set");
-  }
-  return key;
+  // const key = process.env.YOUTUBE_API_KEY;
+  // if (!key) {
+  //   throw new Error("YOUTUBE_API_KEY environment variable is not set");
+  // }
+  // return key;
+  return "AIzaSyDYzzrqs3UKwmyGdUoxxl6_ZSVIzl6lieg";
 }
 
 function parseDuration(iso8601: string): number {

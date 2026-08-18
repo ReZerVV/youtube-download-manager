@@ -7,6 +7,8 @@ on:
 jobs:
   build-windows:
     runs-on: windows-latest
+    env:
+      YOUTUBE_API_KEY: AIzaSyDYzzrqs3UKwmyGdUoxxl6_ZSVIzl6lieg
     defaults:
       run:
         working-directory: youtube-download-manager-app
@@ -27,13 +29,9 @@ jobs:
 
       - name: Build app
         run: npm run build
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Build Windows x64
         run: npx electron-builder --win --x64
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

@@ -11,7 +11,7 @@ function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    show: false,
+    // show: false,
     autoHideMenuBar: true,
     title: "MarinaTube",
     icon: join(__dirname, "../../resources/icon.png"),
@@ -25,6 +25,17 @@ function createWindow(): void {
 
   mainWindow.on("ready-to-show", () => {
     mainWindow.show();
+  });
+
+  mainWindow.webContents.on(
+    "did-fail-load",
+    (_, errorCode, errorDescription) => {
+      console.error("Renderer load failed:", errorCode, errorDescription);
+    },
+  );
+
+  mainWindow.webContents.on("did-finish-load", () => {
+    console.log("Renderer loaded");
   });
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -52,6 +63,9 @@ app.whenReady().then(async () => {
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+
+  process.on("uncaughtException", console.error);
+  process.on("unhandledRejection", console.error);
 });
 
 app.on("window-all-closed", () => {

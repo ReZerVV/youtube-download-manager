@@ -5,8 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build && cp src/manifest.json dist/manifest.json",
-    "dev": "vite build --watch && cp src/manifest.json dist/manifest.json",
+    "build": "vite build && cp src/manifest.json dist/ && cp src/icon.png dist/",
+    "dev": "vite build --watch && cp src/manifest.json dist/ && cp src/icon.png dist/",
+    "export": "npm run build && cd dist && zip -r ../extension.zip . && cd .. && echo '✓ extension.zip создан'",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

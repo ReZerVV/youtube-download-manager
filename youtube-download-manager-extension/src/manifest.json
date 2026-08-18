@@ -1,15 +1,21 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Download Manager",
+  "name": "MarinaTube",
   "version": "0.1.0",
-  "description": "YouTube Download Manager browser extension",
+  "description": "MarinaTube browser extension",
   "permissions": [],
   "host_permissions": [
     "http://127.0.0.1/*",
     "http://localhost/*"
   ],
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
   "action": {
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": "icon.png"
   },
   "background": {
     "service_worker": "background.js"

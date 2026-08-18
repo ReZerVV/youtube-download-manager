@@ -1,60 +1,50 @@
 const BTN_CLASS = "ydm-marinatube-btn";
 const TITLE_ROW_SELECTOR = "#title-row";
 const TITLE_BLOCK_SELECTOR = "#title-row > #title";
-const TITLE_TEXT_SELECTOR = "#title-row > #title h1 yt-formatted-string";
+
+let currentVideoUrl = "";
 
 function isWatchPage(): boolean {
   return window.location.pathname === "/watch";
 }
 
-function getVideoTitle(): string {
-  return document.querySelector(TITLE_TEXT_SELECTOR)?.textContent?.trim() ?? "";
+function getVideoIdFromUrl(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return u.searchParams.get("v");
+  } catch {
+    return null;
+  }
 }
 
 function getVideoUrl(): string {
   return window.location.href;
 }
 
-function getThumbnailUrl(): string | null {
-  return (
-    document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content ?? null
-  );
-}
-
-function getDurationSeconds(): number | null {
-  const duration = document.querySelector<HTMLMetaElement>('meta[itemprop="duration"]')?.content;
-  if (!duration) return null;
-  const match = duration.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-  if (!match) return null;
-  const hours = Number(match[1] ?? 0);
-  const minutes = Number(match[2] ?? 0);
-  const seconds = Number(match[3] ?? 0);
-  return hours * 3600 + minutes * 60 + seconds;
-}
-
-function handleClick(button: HTMLButtonElement): void {
-  const originalText = button.textContent ?? "";
+async function handleClick(button: HTMLButtonElement): Promise<void> {
   button.disabled = true;
+
+  const url = getVideoUrl();
+  const videoId = getVideoIdFromUrl(url);
+
+  if (!videoId) {
+    button.textContent = "Ошибка";
+    button.disabled = false;
+    return;
+  }
 
   chrome.runtime.sendMessage(
     {
       type: "DOWNLOAD_TO_MARINATUBE",
-      url: getVideoUrl(),
-      title: getVideoTitle(),
-      thumbnailUrl: getThumbnailUrl(),
-      durationSeconds: getDurationSeconds(),
+      url,
     },
     (response: { ok: boolean; error?: string } | undefined) => {
       if (response?.ok) {
-        button.textContent = "Добавлено в очередь";
+        button.textContent = "Добавлено";
       } else {
         button.textContent = "Ошибка добавления";
-      }
-
-      window.setTimeout(() => {
-        button.textContent = originalText;
         button.disabled = false;
-      }, 2000);
+      }
     },
   );
 }
@@ -72,6 +62,7 @@ function createButton(): HTMLButtonElement {
 }
 
 function clampTitleText(): void {
+  const TITLE_TEXT_SELECTOR = "#title-row > #title h1 yt-formatted-string";
   const text = document.querySelector<HTMLElement>(TITLE_TEXT_SELECTOR);
 
   if (!text) return;
@@ -85,10 +76,19 @@ function clampTitleText(): void {
 }
 
 function injectButton(): void {
-  if (!isWatchPage()) return;
+  if (!isWatchPage()) {
+    removeButton();
+    currentVideoUrl = "";
+    return;
+  }
 
-  // const titleRow = document.querySelector<HTMLElement>(TITLE_ROW_SELECTOR);
-  // if (!titleRow) return;
+  const videoUrl = getVideoUrl();
+  const videoId = getVideoIdFromUrl(videoUrl);
+
+  if (videoId && currentVideoUrl !== videoUrl) {
+    removeButton();
+    currentVideoUrl = videoUrl;
+  }
 
   const titleBlock = document.querySelector<HTMLElement>(TITLE_BLOCK_SELECTOR);
   if (!titleBlock) return;
@@ -108,6 +108,13 @@ function injectButton(): void {
 
   titleBlock.style.display = "flex";
   titleBlock.style.alignItems = "center";
+}
+
+function removeButton(): void {
+  const existing = document.querySelector<HTMLElement>(`#${BTN_CLASS}, .${BTN_CLASS}`);
+  if (existing) {
+    existing.remove();
+  }
 }
 
 function injectStyles(): void {
@@ -156,6 +163,25 @@ function observeYouTube(): void {
     childList: true,
     subtree: true,
   });
+
+  window.addEventListener("yt-navigate-finish", () => {
+    currentVideoUrl = "";
+    injectButton();
+  });
+
+  window.addEventListener("popstate", () => {
+    currentVideoUrl = "";
+    injectButton();
+  });
+
+  let lastUrl = location.href;
+  setInterval(() => {
+    if (location.href !== lastUrl) {
+      lastUrl = location.href;
+      currentVideoUrl = "";
+      injectButton();
+    }
+  }, 500);
 }
 
 function main(): void {
